@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Amashi Car Rental Services</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root { --blue: #1a73e8; --green: #25D366; --ms: #0084FF; --red: #d93025; --fb: #1877F2; --save: #343a40; --photo: #6f42c1; --gold: #f2994a; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f0f2f5; margin: 0; padding: 10px; display: flex; justify-content: center; }
+        .card { background: white; width: 100%; max-width: 480px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); padding: 15px; border-top: 6px solid var(--blue); box-sizing: border-box; position: relative; }
+        .header { text-align: center; margin-bottom: 15px; }
+        .biz-name { font-size: 20px; font-weight: 800; color: var(--blue); margin: 0; }
+        .loc-box { font-size: 10px; color: #666; background: #f9f9f9; padding: 8px; border-radius: 8px; margin-top: 10px; text-align: left; border: 1px solid #eee; line-height: 1.4;}
+        
+        label { display: block; margin-top: 10px; font-weight: bold; font-size: 12px; color: #444; }
+        select, input { width: 100%; padding: 12px; margin-top: 4px; border-radius: 8px; border: 1px solid #ddd; font-size: 14px; box-sizing: border-box; background: #fff; }
+        
+        .vehicle-highlight { background: #e8f0fe; color: var(--blue); padding: 12px; border-radius: 8px; text-align: center; margin-bottom: 15px; border: 2px solid var(--blue); }
+        .vehicle-highlight b { font-size: 18px; text-transform: uppercase; display: block; }
+
+        .policy-note { font-size: 11px; color: #1a73e8; background: #e8f0fe; padding: 8px; border-radius: 8px; margin-top: 5px; font-weight: 600; text-align: center; border: 1px dashed #1a73e8; }
+        .mode-container { display: flex; background: #eee; padding: 4px; border-radius: 8px; margin-top: 10px; }
+        .mode-btn { flex: 1; padding: 8px; border: none; border-radius: 6px; font-size: 12px; cursor: pointer; background: none; color: #666; font-weight: bold; }
+        .mode-btn.active { background: white; color: var(--blue); box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        
+        /* Time Picker Sub-Grid */
+        .time-picker-grid { display: flex; gap: 4px; margin-top: 4px; }
+        .time-picker-grid select { padding: 10px 4px; }
+
+        .btn-calc { width: 100%; padding: 16px; background: var(--blue); color: white; border: none; border-radius: 8px; font-size: 18px; font-weight: bold; margin-top: 20px; cursor: pointer; }
+        
+        .result { margin-top: 20px; padding-top: 15px; border-top: 2px solid #eee; display: none; }
+        .promo-val { font-size: 28px; color: var(--blue); font-weight: 800; text-align: right; }
+        .breakdown-box { background: #fafafa; border: 1px dashed #ccc; padding: 10px; border-radius: 8px; font-size: 12px; color: #555; margin-bottom: 10px; }
+        .breakdown-row { display: flex; justify-content: space-between; margin-bottom: 3px; }
+        .box { background: #f0f7ff; border: 1px solid #c2e0ff; padding: 12px; border-radius: 8px; font-size: 13px; margin-top: 10px; line-height: 1.6; }
+        .save-tag { background: #fce8e6; color: var(--red); padding: 8px; border-radius: 8px; text-align: center; font-weight: bold; margin-bottom: 10px; font-size: 13px; border: 1px solid #f1998e; }
+        
+        .btn-group { display: flex; flex-direction: column; gap: 10px; margin-top: 15px; width: 100%; }
+        .btn-link { display: flex; align-items: center; justify-content: center; padding: 14px; border-radius: 8px; text-decoration: none; font-weight: bold; color: white; font-size: 14px; border: none; width: 100%; cursor: pointer; box-sizing: border-box; text-align: center; }
+        .btn-book { background: linear-gradient(45deg, #f2994a, #f2c94c); color: #fff; box-shadow: 0 4px 15px rgba(242, 153, 74, 0.3); font-size: 16px; border: 1px solid #e08b3a; }
+        .fb-foot { text-align: center; display: block; margin-top: 15px; font-size: 12px; color: var(--fb); text-decoration: none; font-weight: bold; padding: 10px; border: 1px solid #e7f3ff; border-radius: 8px; background: #f0f8ff;}
+
+        .hide-for-photo { display: none !important; }
+
+        @media print {
+            body { background: white; padding: 0; }
+            .card { box-shadow: none; border: 1px solid #eee; width: 100%; max-width: 100%; }
+            form, .mode-container, .policy-note, .btn-group, .fb-foot, .btn-calc { display: none !important; }
+            .result { display: block !important; margin-top: 0; padding-top: 0; border: none; }
+            .vehicle-highlight { background: #eee !important; border: 2px solid black !important; color: black !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="card" id="quoteCard">
+    <div class="header">
+        <p class="biz-name">Amashi Car Rental Services</p>
+        <div class="loc-box">
+            📍 <b>CALOOCAN:</b> B7 L2 Hyacinth St., Evergreen Executive Village, Brgy. 171 Bagumbong, Caloocan City<br>
+            📍 <b>PAMPANGA:</b> #310 Zone 4, Batasan, Arayat, Pampanga
+        </div>
+        <p style="font-weight:bold; margin-top:10px; font-size: 14px;">📞 +63 917-779-1215</p>
+    </div>
+
+    <form id="quoteForm" onsubmit="calculateQuote(event)">
+        <label>Destination</label>
+        <select id="dest">
+            <option value="NCR">NCR / Metro Manila Only</option>
+            <option value="NEARBY">Nearby (Pampanga, Bulacan, Cavite, Rizal)</option>
+            <option value="UNLIMITED" selected>Unlimited Mileage (Anywhere in Luzon)</option>
+        </select>
+
+        <label>Select Vehicle</label>
+        <select id="unit" required>
+            <option value="">-- Choose Unit --</option>
+            <optgroup label="5 SEATERS">
+                <option value="5-SEATERS" data-name="Toyota Vios XLE 2025 (top-of-the-line)">Toyota Vios XLE 2025 (top-of-the-line)</option>
+                <option value="5-SEATERS" data-name="Toyota Vios XE 2025">Toyota Vios XE 2025</option>
+                <option value="5-SEATERS" data-name="Mitsubishi Mirage G4 GLX 2026">Mitsubishi Mirage G4 GLX 2026</option>
+                <option value="5-SEATERS" data-name="(ANY 5 SEATERS)">(ANY 5 SEATERS)</option>
+            </optgroup>
+            <optgroup label="7 SEATERS">
+                <option value="7-SEATERS" data-name="Hyundai Stargazer X 2025 (top-of-the-line)">HYUNDAI STARGAZER X 2025 (top-of-the-line)</option>
+                <option value="7-SEATERS" data-name="Toyota Rush GR-S 2025 (top-of-the-line)">TOYOTA RUSH GR-S 2025 (top-of-the-line)</option>
+                <option value="7-SEATERS" data-name="Toyota Innova XE 2025">TOYOTA INNOVA XE 2025</option>
+                <option value="7-SEATERS" data-name="(ANY 7 SEATERS)">(ANY 7 SEATERS)</option>
+            </optgroup>
+            <optgroup label="15 SEATERS">
+                <option value="15-SEATERS" data-name="Toyota Hiace Commuter 2025">TOYOTA HIACE COMMUTER 2025</option>
+            </optgroup>
+        </select>
+
+        <div class="policy-note">
+            ℹ️ NOTE: Rentals 7 days and up are automatically converted to UNLIMITED MILEAGE (Anywhere in Luzon).
+        </div>
+
+        <div class="mode-container">
+            <button type="button" id="modeDate" class="mode-btn active" onclick="setMode('date')">Select Dates</button>
+            <button type="button" id="modeManual" class="mode-btn" onclick="setMode('manual')">Manual Days</button>
+        </div>
+
+        <div id="dateInputArea">
+            <div class="grid">
+                <div>
+                    <label>Start Date</label><input type="date" id="sDate">
+                    <label>Time</label>
+                    <div class="time-picker-grid">
+                        <select id="sHour"></select>
+                        <select id="sMin">
+                            <option value="00">00</option>
+                            <option value="30">30</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label>End Date</label><input type="date" id="eDate">
+                    <label>Time</label>
+                    <div class="time-picker-grid">
+                        <select id="eHour"></select>
+                        <select id="eMin">
+                            <option value="00">00</option>
+                            <option value="30">30</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="manualInputArea" style="display:none;">
+            <label>Number of Rental Days</label>
+            <input type="number" id="mDays" placeholder="e.g. 30" min="1">
+        </div>
+
+        <button type="submit" class="btn-calc">Generate Quote</button>
+    </form>
+
+    <div id="result" class="result">
+        <div id="saveBanner" class="save-tag" style="display:none;"></div>
+
+        <div class="vehicle-highlight">
+            SELECTED VEHICLE:
+            <b id="resVehicleName">NONE</b>
+        </div>
+
+        <div class="breakdown-box">
+            <div style="font-weight:bold; border-bottom:1px solid #eee; margin-bottom:5px;">Computation Breakdown:</div>
+            <div class="breakdown-row"><span>Daily Rate:</span><span id="breakDaily">₱0</span></div>
+            <div class="breakdown-row"><span>Days x Rate:</span><span id="breakSub">₱0</span></div>
+            <div class="breakdown-row" id="breakExtRow"><span>Extension Fee:</span><span id="breakExt">₱0</span></div>
+            <div class="breakdown-row" style="color:var(--blue); font-weight:bold;"><span>Security Deposit:</span><span id="breakDeposit">₱0</span></div>
+            <div style="font-size:9px; color:#888; margin-top:2px;">* Security deposit is refundable upon unit return.</div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; font-size: 14px;">
+            <span>Rental: <b id="resD">0</b> Days</span> 
+            <span>Extra Hours: <b id="resH">0</b></span>
+        </div>
+        <div class="promo-val" id="resPromo">₱0</div>
+        
+        <div class="box">
+            <b>Inclusions:</b><br>
+            ✅ <b>Comprehensive Insurance</b><br>
+            <span id="unliLabel" style="display:none;">✅ <b>UNLIMITED MILEAGE - Anywhere in Luzon</b><br></span>
+            <span id="perks"></span>
+        </div>
+
+        <div class="btn-group" id="btnGroup">
+            <a href="https://keyfleethub.com/amashi-car-rental-services/book" target="_blank" class="btn-link btn-book">🚀 BOOK NOW / RESERVE</a>
+            <button onclick="window.print()" class="btn-link" style="background:var(--save);">📄 Save as PDF</button>
+            <button onclick="saveAsPhoto()" class="btn-link" style="background:var(--photo);">🖼️ Save as Photo (JPG)</button>
+            <button onclick="copyQuoteText()" class="btn-link" style="background:#6c757d;">📋 Copy Quote for Messenger</button>
+            <a href="#" id="waLink" class="btn-link" style="background:var(--green);">📱 Send via WhatsApp</a>
+            <a href="https://facebook.com/amashi.car.rental/" target="_blank" class="fb-foot">Visit our Facebook Page</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    const pricing = {
+        "5-SEATERS": { ncr: 1999, near: 2299, unli: 2499, d7: 1928.57, d14: 1750, d21: 1550, hr: 250, b12: {NCR:1499, NEARBY:1799, UNLIMITED:1999}, deposit: 1000 },
+        "7-SEATERS": { ncr: 2999, near: 3299, unli: 3499, d7: 2714.29, d14: 2500, d21: 2000, hr: 300, b12: {NCR:2499, NEARBY:2799, UNLIMITED:2999}, deposit: 1000 },
+        "15-SEATERS": { ncr: 3999, near: 4499, unli: 4999, d7: 4000, d14: 3500, d21: 3000, hr: 350, b12: {NCR:3499, NEARBY:3999, UNLIMITED:4499}, deposit: 2000 }
+    };
+
+    function populateHours() {
+        const selects = ['sHour', 'eHour'];
+        selects.forEach(id => {
+            const select = document.getElementById(id);
+            for (let i = 0; i < 24; i++) {
+                let h = i < 10 ? '0' + i : i;
+                let option = new Option(h, h);
+                select.add(option);
+            }
+        });
+        document.getElementById('sHour').value = "08";
+        document.getElementById('eHour').value = "08";
+    }
+    populateHours();
+
+    let activeMode = 'date';
+    let summaryText = "";
+
+    function setMode(m) {
+        activeMode = m;
+        document.getElementById('dateInputArea').style.display = m === 'date' ? 'block' : 'none';
+        document.getElementById('manualInputArea').style.display = m === 'manual' ? 'block' : 'none';
+        document.getElementById('modeDate').className = 'mode-btn ' + (m === 'date' ? 'active' : '');
+        document.getElementById('modeManual').className = 'mode-btn ' + (m === 'manual' ? 'active' : '');
+    }
+
+    function saveAsPhoto() {
+        const card = document.getElementById('quoteCard');
+        const form = document.getElementById('quoteForm');
+        const btns = document.getElementById('btnGroup');
+        form.classList.add('hide-for-photo');
+        btns.classList.add('hide-for-photo');
+        html2canvas(card, { scale: 2 }).then(canvas => {
+            const link = document.createElement('a');
+            link.download = 'Amashi-Quote.jpg';
+            link.href = canvas.toDataURL('image/jpeg', 0.9);
+            link.click();
+            form.classList.remove('hide-for-photo');
+            btns.classList.remove('hide-for-photo');
+        });
+    }
+
+    function copyQuoteText() {
+        const el = document.createElement('textarea');
+        el.value = summaryText;
+        document.body.appendChild(el); el.select();
+        document.execCommand('copy');
+        document.body.removeChild(el);
+        alert("Quote Copied!");
+    }
+
+    function calculateQuote(e) {
+        e.preventDefault();
+        let days = 0, extraHrs = 0, extLabel = "0 Hrs";
+
+        if(activeMode === 'date') {
+            const startTime = document.getElementById('sHour').value + ":" + document.getElementById('sMin').value;
+            const endTime = document.getElementById('eHour').value + ":" + document.getElementById('eMin').value;
+            const start = new Date(document.getElementById('sDate').value + 'T' + startTime);
+            const end = new Date(document.getElementById('eDate').value + 'T' + endTime);
+            if (isNaN(start) || isNaN(end) || end <= start) { alert("Invalid dates selected"); return; }
+            const totalHrs = (end - start) / (1000 * 60 * 60);
+            days = Math.floor(totalHrs / 24);
+            extraHrs = Math.ceil(totalHrs % 24);
+            if (days === 0) days = 1;
+        } else {
+            days = parseInt(document.getElementById('mDays').value);
+            if (!days || days < 1) { alert("Enter days"); return; }
+        }
+
+        const type = document.getElementById('unit').value;
+        const dest = document.getElementById('dest').value;
+        const unitName = document.getElementById('unit').options[document.getElementById('unit').selectedIndex].getAttribute('data-name');
+        const p = pricing[type];
+
+        let extFee = 0;
+        if (extraHrs > 0 && activeMode === 'date') {
+            if (extraHrs <= 5) { extFee = extraHrs * p.hr; extLabel = extraHrs + " Hrs"; }
+            else { extFee = p.b12[dest]; extLabel = extraHrs + " Hrs (12hr rate)"; }
+        }
+
+        let isUnli = (dest === 'UNLIMITED' || days >= 7);
+        let base = (days >= 7) ? p.unli : (dest === 'NCR' ? p.ncr : (dest === 'NEARBY' ? p.near : p.unli));
+        
+        let promoRate = base;
+        if (days >= 21) promoRate = p.d21; else if (days >= 14) promoRate = p.d14; else if (days >= 7) promoRate = p.d7; else if (days >= 3) promoRate = base - 100;
+
+        let subTotal = promoRate * days; 
+        let totalWithDeposit = subTotal + extFee + p.deposit;
+        let savings = ((base * days) + extFee) - (subTotal + extFee);
+
+        document.getElementById('resVehicleName').innerText = unitName;
+        document.getElementById('breakDaily').innerText = `₱${Math.round(promoRate).toLocaleString()}`;
+        document.getElementById('breakSub').innerText = `₱${Math.round(subTotal).toLocaleString()}`;
+        document.getElementById('breakExtRow').style.display = (extFee > 0) ? 'flex' : 'none';
+        document.getElementById('breakExt').innerText = `+ ₱${Math.round(extFee).toLocaleString()}`;
+        document.getElementById('breakDeposit').innerText = `+ ₱${p.deposit.toLocaleString()}`;
+
+        const saveBanner = document.getElementById('saveBanner');
+        if (savings > 0) {
+            saveBanner.innerHTML = `🎉 PROMO APPLIED! YOU SAVED ₱${Math.round(savings).toLocaleString()}`;
+            saveBanner.style.display = 'block';
+        } else { saveBanner.style.display = 'none'; }
+
+        document.getElementById('resD').innerText = days;
+        document.getElementById('resH').innerText = extLabel;
+        document.getElementById('resPromo').innerText = "₱" + Math.round(totalWithDeposit).toLocaleString();
+        document.getElementById('unliLabel').style.display = isUnli ? 'block' : 'none';
+
+        let bonus = "";
+        if (days >= 21) bonus = "✅ <b>Free Airport Pickup</b><br>✅ <b>Free Full Tank</b>";
+        else if (days >= 7) bonus = "✅ <b>Free Carwash</b>";
+        document.getElementById('perks').innerHTML = bonus;
+        document.getElementById('result').style.display = 'block';
+
+        summaryText = `AMASHI CAR RENTAL SERVICE\n\n*UNIT: ${unitName.toUpperCase()}*\nDuration: ${days} Day(s) + ${extLabel}\nSecurity Deposit: ₱${p.deposit.toLocaleString()}\nTotal Payable: ₱${Math.round(totalWithDeposit).toLocaleString()}\n\nBook Here: https://keyfleethub.com/amashi-car-rental-services/book`;
+        document.getElementById('waLink').href = "https://api.whatsapp.com/send?phone=639177791215&text=" + encodeURIComponent(summaryText);
+    }
+</script>
+</body>
+</html>
